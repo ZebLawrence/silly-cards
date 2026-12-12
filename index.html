@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Silly cards</title>
+  <meta name="description" content="A line of silly holiday cards.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600&family=Yesteryear&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pine: #12402f;        /* the wall */
+      --pine-deep: #0b2a1f;
+      --berry: #c5252d;       /* wrapping-paper red */
+      --snow: #fbfbf6;        /* card stock */
+      --tinsel: #e0aa3e;      /* string, pegs, focus */
+      --ink: #10231c;
+      --card-w: clamp(190px, 24vw, 270px);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--pine); }
+    body {
+      margin: 0; min-height: 100vh; color: var(--snow);
+      font: 400 1.0625rem/1.55 Figtree, system-ui, sans-serif;
+      background:
+        radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.07), transparent 60%),
+        repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.07) 46px 48px),
+        var(--pine);
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--tinsel); outline-offset: 4px; border-radius: 4px; }
+
+    header { padding: clamp(2rem, 6vw, 4.5rem) 1.25rem 0; text-align: center; }
+    h1 {
+      margin: 0; font: 400 clamp(3.4rem, 13vw, 8.5rem)/.9 "Bagel Fat One", Figtree, sans-serif;
+      color: var(--snow); letter-spacing: -.01em;
+      text-shadow: 0 .06em 0 var(--berry), 0 .12em 0 var(--pine-deep);
+    }
+    header p { margin: 2.6rem auto 0; max-width: 34ch; color: rgba(251,251,246,.82); }
+
+    /* The line the cards hang from */
+    .line {
+      list-style: none; margin: clamp(3rem, 7vw, 5rem) auto 0; padding: 0 1.25rem 5rem;
+      max-width: 1180px; display: flex; flex-wrap: wrap; justify-content: center;
+      gap: clamp(2.6rem, 5vw, 4rem) clamp(1.2rem, 3vw, 2.6rem);
+    }
+    .hang { position: relative; padding-top: 30px; }
+    /* string: each card carries its own stretch, so it wraps with the row */
+    .hang::before {
+      content: ""; position: absolute; top: 12px; left: -3vw; right: -3vw; height: 3px;
+      background: var(--tinsel); border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,.25);
+    }
+    /* clothes peg */
+    .hang::after {
+      content: ""; position: absolute; top: 0; left: 50%; width: 16px; height: 46px; margin-left: -8px;
+      background: linear-gradient(90deg, #f3d9a4 0 45%, #d8b676 45% 55%, #f3d9a4 55%);
+      border-radius: 4px 4px 2px 2px; box-shadow: 0 2px 4px rgba(0,0,0,.35); z-index: 2;
+    }
+    .card {
+      display: block; width: var(--card-w); padding: 0; border: 0; cursor: pointer; text-align: center;
+      font: inherit; color: var(--ink); background: var(--snow);
+      border-radius: 3px; box-shadow: 0 14px 26px -8px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.08);
+      transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 0;
+      transition: transform .35s cubic-bezier(.3,1.6,.5,1);
+    }
+    .card:hover, .card:focus-visible { transform: rotate(calc(var(--tilt, 0deg) * -0.6)) translateY(4px); }
+    .hang:nth-child(3n+1) .card { --tilt: -2.4deg; }
+    .hang:nth-child(3n+2) .card { --tilt: 1.6deg; }
+    .hang:nth-child(3n)   .card { --tilt: -1deg; }
+
+    .picture { display: block; aspect-ratio: 5 / 7; margin: 10px 10px 0; overflow: hidden; background: #e9ece4; }
+    .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    /* a card with no image yet: gift-wrap stripes and a plain note */
+    .picture.blank {
+      display: grid; place-items: center; padding: 1rem;
+      background: repeating-linear-gradient(135deg, #f0f2ea 0 18px, #e3e8dc 18px 36px);
+      color: #5d6f66; font-size: .9rem;
+    }
+    .caption { display: block; padding: .7rem .8rem 1rem; }
+    .headline { display: block; font: 400 1.75rem/1.1 Yesteryear, cursive; color: var(--berry); }
+    .lineText { display: block; margin-top: .3rem; font-size: .84rem; line-height: 1.35; color: #33473e; }
+
+    .notice { max-width: 40ch; margin: 3rem auto; padding: 0 1.25rem 4rem; text-align: center; color: rgba(251,251,246,.85); }
+
+    /* Close-up */
+    dialog {
+      border: 0; padding: 0; background: transparent; color: var(--ink);
+      max-width: min(92vw, 560px); max-height: 94vh; overflow: visible;
+    }
+    dialog::backdrop { background: rgba(6, 24, 17, .88); }
+    .closeup { background: var(--snow); border-radius: 4px; padding: 14px 14px 0; text-align: center; box-shadow: 0 30px 60px -10px rgba(0,0,0,.7); }
+    .closeup .picture { margin: 0; max-height: 68vh; aspect-ratio: 5 / 7; width: 100%; }
+    .closeup .picture img { object-fit: contain; background: #e9ece4; }
+    .closeup .headline { font-size: clamp(2rem, 6vw, 2.9rem); }
+    .closeup .lineText { font-size: 1rem; }
+    .closeup h2 { margin: 0; font: 600 .95rem/1.3 Figtree, sans-serif; color: #5d6f66; padding-top: .2rem; }
+    .closeBtn {
+      display: block; margin: .9rem auto 0; padding: .6rem 1.4rem; border: 0; border-radius: 999px; cursor: pointer;
+      font: 600 1rem Figtree, sans-serif; color: var(--snow); background: var(--berry);
+    }
+    .closeup .caption { padding-bottom: 1.2rem; }
+
+    footer { padding: 0 1.25rem 2.5rem; text-align: center; font-size: .85rem; color: rgba(251,251,246,.6); }
+
+    @media (max-width: 520px) { :root { --card-w: min(74vw, 300px); } }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Silly cards</h1>
+    <p>Holiday cards that should not have been sent. Pick one off the line for a closer look.</p>
+  </header>
+
+  <main>
+    <ul class="line" id="line" aria-label="Cards"></ul>
+    <p class="notice" id="notice" hidden></p>
+  </main>
+
+  <dialog id="closeup" aria-labelledby="closeup-title">
+    <div class="closeup">
+      <span class="picture" id="closeup-picture"></span>
+      <div class="caption">
+        <h2 id="closeup-title"></h2>
+        <span class="headline" id="closeup-headline"></span>
+        <span class="lineText" id="closeup-line"></span>
+        <button type="button" class="closeBtn" id="closeup-close">Hang it back up</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer>Made at home, with a questionable amount of help from a computer.</footer>
+
+  <script>
+    (function () {
+      var line = document.getElementById('line');
+      var notice = document.getElementById('notice');
+      var dialog = document.getElementById('closeup');
+
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+
+      function picture(card) {
+        var p = el('span', 'picture');
+        if (card.image) {
+          var img = el('img');
+          img.src = card.image;
+          img.alt = card.title || '';
+          img.loading = 'lazy';
+          p.appendChild(img);
+        } else {
+          p.classList.add('blank');
+          p.textContent = 'Picture coming soon';
+        }
+        return p;
+      }
+
+      function open(card) {
+        var slot = document.getElementById('closeup-picture');
+        slot.replaceWith(Object.assign(picture(card), { id: 'closeup-picture' }));
+        document.getElementById('closeup-title').textContent = card.title || '';
+        document.getElementById('closeup-headline').textContent = card.headline || '';
+        document.getElementById('closeup-line').textContent = card.line || '';
+        dialog.showModal();
+      }
+
+      function show(cards) {
+        if (!cards.length) {
+          notice.hidden = false;
+          notice.textContent = 'The line is empty. Add a card to cards.json and it will hang here.';
+          return;
+        }
+        cards.forEach(function (card) {
+          var li = el('li', 'hang');
+          var btn = el('button', 'card');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', (card.title || card.headline || 'Card') + ': open a closer look');
+          btn.appendChild(picture(card));
+          var cap = el('span', 'caption');
+          cap.appendChild(el('span', 'headline', card.headline || ''));
+          cap.appendChild(el('span', 'lineText', card.line || ''));
+          btn.appendChild(cap);
+          btn.addEventListener('click', function () { open(card); });
+          li.appendChild(btn);
+          line.appendChild(li);
+        });
+      }
+
+      document.getElementById('closeup-close').addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+
+      fetch('cards.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) { show(Array.isArray(data.cards) ? data.cards : []); })
+        .catch(function (err) {
+          notice.hidden = false;
+          notice.textContent = 'The card list (cards.json) could not be loaded: ' + err.message +
+            '. If you opened this file straight from disk, serve the folder over HTTP instead.';
+        });
+    })();
+  </script>
+</body>
+</html>
