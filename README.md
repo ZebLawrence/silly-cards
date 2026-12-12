@@ -38,6 +38,8 @@ python3 -m http.server 8790
 
 It has to be served over HTTP: opening `index.html` straight from disk blocks the `cards.json` fetch.
 
+A link that ends in `#<card id>` opens straight to that card.
+
 ## Status
 
 Seven cards are published.

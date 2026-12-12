@@ -299,6 +299,13 @@
           addPendulum(swing, i);
         });
         alignTucks();
+        // a link ending in #card-id opens straight to that card
+        var wanted = decodeURIComponent(location.hash.slice(1));
+        var linked = wanted && cards.filter(function (c) { return c.id === wanted; })[0];
+        if (linked) {
+          open(linked);
+          dialog.addEventListener('close', function () { history.replaceState(null, '', location.pathname); }, { once: true });
+        }
         new ResizeObserver(alignTucks).observe(line);
         // a small settle when the cards first appear
         nudge(5);
