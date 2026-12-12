@@ -36,7 +36,7 @@
     .line {
       list-style: none; margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) 1.25rem 45vh;
       max-width: 1180px; display: flex; flex-wrap: wrap; justify-content: center;
-      gap: clamp(2.2rem, 5vw, 3.6rem) clamp(1.6rem, 4vw, 3.4rem);
+      gap: clamp(.5rem, 1.5vw, 1.25rem) clamp(1rem, 2vw, 1.75rem);
     }
     .hang { position: relative; width: var(--card-w); }
 
@@ -47,9 +47,9 @@
       transform: rotate(calc(var(--rest, 0deg) + var(--sway, 0deg)));
       will-change: transform;
     }
-    .hang:nth-child(3n+1) { --rest: -1.6deg; }
-    .hang:nth-child(3n+2) { --rest: 1.1deg; }
-    .hang:nth-child(3n)   { --rest: -0.6deg; }
+    .hang:nth-child(3n+1) { --rest: -0.9deg; }
+    .hang:nth-child(3n+2) { --rest: 0.7deg; }
+    .hang:nth-child(3n)   { --rest: -0.4deg; }
 
     .hanger {
       position: absolute; top: 0; left: 50%; width: 80px; height: calc(var(--hanger-h) + 37px);
