@@ -1,6 +1,13 @@
 {
   "cards": [
     {
+      "id": "dog-caroler",
+      "title": "Carol soloist",
+      "headline": "Fa La La La",
+      "line": "The neighbors have filed a complaint.",
+      "image": "cards/dog-caroler.jpg"
+    },
+    {
       "id": "dog-foreman",
       "title": "Gingerbread foreman",
       "headline": "Behind Schedule",
