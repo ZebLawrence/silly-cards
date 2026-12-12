@@ -33,21 +33,21 @@
       "title": "Stuck in the chimney",
       "headline": "Merry Christmas",
       "line": "Send help, or cookies. Mostly cookies.",
-      "image": null
+      "image": "cards/chimney.jpg"
     },
     {
       "id": "flamingo-sleigh",
       "title": "Flamingo sleigh",
       "headline": "Mele Kalikimaka",
       "line": "Deliveries may be late. The flamingos unionized.",
-      "image": null
+      "image": "cards/flamingo-sleigh.jpg"
     },
     {
       "id": "dogs-portrait",
       "title": "Studio portrait with the dogs",
       "headline": "Season's Greetings",
       "line": "The dogs did not consent to this.",
-      "image": null
+      "image": "cards/dogs-portrait.jpg"
     }
   ]
 }

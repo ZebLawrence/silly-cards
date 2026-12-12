@@ -40,4 +40,4 @@ It has to be served over HTTP: opening `index.html` straight from disk blocks th
 
 ## Status
 
-Four dog cards are published. Three blank cards still stand in for the first batch, whose images are not published.
+Seven cards are published.
