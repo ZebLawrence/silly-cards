@@ -1,6 +1,34 @@
 {
   "cards": [
     {
+      "id": "dog-santa",
+      "title": "Mall Santa",
+      "headline": "She Knows",
+      "line": "What you did, and where you buried it.",
+      "image": "cards/dog-santa.jpg"
+    },
+    {
+      "id": "dog-reindeer",
+      "title": "Reluctant reindeer",
+      "headline": "Not My Job",
+      "line": "Sleigh departs never.",
+      "image": "cards/dog-reindeer.jpg"
+    },
+    {
+      "id": "dog-grinch",
+      "title": "Tiny Grinch",
+      "headline": "Merry Whatever",
+      "line": "She took the turkey too.",
+      "image": "cards/dog-grinch.jpg"
+    },
+    {
+      "id": "dog-royal",
+      "title": "Royal portrait",
+      "headline": "Season's Greetings",
+      "line": "From Her Majesty. Bow accordingly.",
+      "image": "cards/dog-royal.jpg"
+    },
+    {
       "id": "chimney",
       "title": "Stuck in the chimney",
       "headline": "Merry Christmas",
