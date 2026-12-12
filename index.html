@@ -193,53 +193,68 @@
         dialog.showModal();
       }
 
-      // --- sway: each card is a small damped pendulum, pushed by scrolling ---
+      // --- sway: each card is a small damped pendulum ---
+      // What moves a hanging card is a change in scroll speed, not scrolling itself: a steady slow
+      // scroll leaves it almost still, and a quick flick or a sudden stop gives it a gentle swing.
       var pendulums = [];
       var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var running = false, lastT = 0, lastY = window.scrollY;
-      var MAX = 9; // degrees
+      var running = false, lastT = 0, lastY = window.scrollY, speed = 0, quietFrames = 0;
+      var MAX = 3;          // degrees, the most a card can ever lean
+      var GAIN = 0.008;     // swing speed (deg/s) added per px/s change in scroll speed
+      var KICK = 11;        // most swing speed (deg/s) one frame can add
+      var QUIET = 15;       // px/s: frame-to-frame changes in scroll speed smaller than this are ignored
 
       function addPendulum(node, i) {
         pendulums.push({
           node: node, angle: 0, vel: 0,
-          stiffness: 26 + (i * 7) % 11,        // each card swings at its own pace
-          damping: 1.5 + ((i * 5) % 4) * 0.22,
-          gain: 0.9 + ((i * 3) % 5) * 0.12
+          stiffness: 22 + (i * 7) % 9,          // each card swings at its own pace
+          damping: 2.4 + ((i * 5) % 4) * 0.25,
+          gain: 0.85 + ((i * 3) % 5) * 0.08
         });
       }
 
       function tick(t) {
-        var dt = Math.min(0.04, (t - lastT) / 1000 || 0.016);
+        var dt = Math.min(0.04, Math.max(0.004, (t - lastT) / 1000));
         lastT = t;
-        var alive = false;
+        var y = window.scrollY;
+        var now = (y - lastY) / dt;                 // px/s this frame
+        lastY = y;
+        var smoothed = speed + (now - speed) * 0.35;
+        var change = smoothed - speed;              // how much the scroll speed just changed
+        speed = smoothed;
+        var kick = Math.abs(change) < QUIET ? 0 : Math.max(-KICK, Math.min(KICK, change * GAIN));
+
+        var alive = Math.abs(speed) > 2;
         for (var i = 0; i < pendulums.length; i++) {
           var p = pendulums[i];
+          p.vel += kick * p.gain;
           p.vel += (-p.stiffness * p.angle - p.damping * p.vel) * dt;
           p.angle += p.vel * dt;
-          if (p.angle > MAX) { p.angle = MAX; p.vel *= -0.3; }
-          if (p.angle < -MAX) { p.angle = -MAX; p.vel *= -0.3; }
+          if (p.angle > MAX) { p.angle = MAX; p.vel *= -0.2; }
+          if (p.angle < -MAX) { p.angle = -MAX; p.vel *= -0.2; }
           if (Math.abs(p.angle) > 0.01 || Math.abs(p.vel) > 0.05) alive = true;
           else { p.angle = 0; p.vel = 0; }
           p.node.style.setProperty('--sway', p.angle.toFixed(3) + 'deg');
         }
-        if (alive) requestAnimationFrame(tick); else running = false;
+        // keep going for a few quiet frames, so the gap between two scroll events does not stop the loop
+        quietFrames = alive ? 0 : quietFrames + 1;
+        if (quietFrames < 12) requestAnimationFrame(tick); else { running = false; speed = 0; }
       }
 
-      function push(amount) {
-        if (reduced.matches || !pendulums.length) return;
-        for (var i = 0; i < pendulums.length; i++) {
-          // alternate direction a little so neighbours do not move in lockstep
-          var p = pendulums[i];
-          p.vel += amount * p.gain * (i % 2 ? 1 : 0.8);
-        }
-        if (!running) { running = true; lastT = performance.now(); requestAnimationFrame(tick); }
+      function wake() {
+        if (reduced.matches || !pendulums.length || running) return;
+        // lastY still holds the position from before this scroll, so the first frame sees the movement
+        running = true; quietFrames = 0; lastT = performance.now() - 16;
+        requestAnimationFrame(tick);
       }
 
-      window.addEventListener('scroll', function () {
-        var y = window.scrollY, dy = y - lastY;
-        lastY = y;
-        if (dy) push(Math.max(-60, Math.min(60, dy)) * 0.55);
-      }, { passive: true });
+      function nudge(amount) {   // a one-off push, used when the cards first appear
+        if (reduced.matches) return;
+        pendulums.forEach(function (p, i) { p.vel += amount * (i % 2 ? 1 : 0.7); });
+        wake();
+      }
+
+      window.addEventListener('scroll', wake, { passive: true });
 
       // Line each tuck patch up with the backdrop behind it (same size, same position on the page).
       function alignTucks() {
@@ -283,7 +298,7 @@
         alignTucks();
         new ResizeObserver(alignTucks).observe(line);
         // a small settle when the cards first appear
-        push(14);
+        nudge(5);
       }
 
       document.getElementById('closeup-close').addEventListener('click', function () { dialog.close(); });
