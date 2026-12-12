@@ -18,6 +18,7 @@
       --card-w: clamp(190px, 24vw, 270px);
       --hanger-h: 165px;      /* hook + twine above each card */
       --pivot: 37px;          /* where the hook rests on the branch */
+      --dim: rgba(4, 16, 10, .34);  /* calms the tree so the cards stay the brightest thing on it */
     }
     * { box-sizing: border-box; }
     html { background: var(--pine-deep); }
@@ -25,12 +26,9 @@
       margin: 0; min-height: 100vh; color: var(--snow);
       font: 400 1.0625rem/1.55 Figtree, system-ui, sans-serif;
       /* The tree: one tall photo that repeats down the page and scrolls with the cards. */
-      background: var(--pine-deep) url("assets/tree.jpg") center top / max(100%, 1100px) auto repeat-y;
-    }
-    /* Calm the tree a little so the cards stay the brightest thing on it. */
-    body::before {
-      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      background: radial-gradient(120% 90% at 50% 45%, rgba(4,16,10,.18), rgba(4,16,10,.52));
+      background:
+        linear-gradient(var(--dim), var(--dim)),
+        var(--pine-deep) url("assets/tree.jpg") center top / max(100%, 1100px) auto repeat-y;
     }
     main, footer { position: relative; z-index: 1; }
     :focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 4px; }
@@ -58,14 +56,17 @@
       margin-left: -40px; overflow: visible; pointer-events: none; z-index: 3;
       filter: drop-shadow(0 3px 2px rgba(0,0,0,.45));
     }
-    /* The bit of tree the hook hangs on: sits in front of the hook's top curl and does not swing. */
-    .sprig {
-      position: absolute; top: 4px; left: 50%; width: 240px; margin-left: -132px;
-      pointer-events: none; z-index: 4; filter: drop-shadow(0 6px 5px rgba(0,0,0,.5));
-      transform: rotate(var(--sprig-turn, -6deg));
+    /* The bit of tree the hook hangs on. It is a patch of the backdrop itself, laid back over the
+       hook's top curl with soft edges, so the hook disappears into the branches. It does not swing.
+       The script lines its picture up with the backdrop underneath. */
+    .tuck {
+      position: absolute; top: calc(var(--pivot) - 24px); left: 50%; width: 96px; height: 40px; margin-left: -48px;
+      pointer-events: none; z-index: 4;
+      background-image: linear-gradient(var(--dim), var(--dim)), url("assets/tree.jpg");
+      background-repeat: no-repeat, repeat-y;
+      -webkit-mask-image: radial-gradient(50% 50% at 50% 46%, #000 52%, transparent 100%);
+              mask-image: radial-gradient(50% 50% at 50% 46%, #000 52%, transparent 100%);
     }
-    .hang:nth-child(2n) .sprig { transform: scaleX(-1) rotate(var(--sprig-turn, -9deg)); margin-left: -108px; }
-    .hang:nth-child(3n) .sprig { --sprig-turn: 4deg; }
 
     .card {
       position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; text-align: center;
@@ -240,6 +241,20 @@
         if (dy) push(Math.max(-60, Math.min(60, dy)) * 0.55);
       }, { passive: true });
 
+      // Line each tuck patch up with the backdrop behind it (same size, same position on the page).
+      function alignTucks() {
+        var pageW = document.body.clientWidth;
+        var treeW = Math.max(pageW, 1100);
+        var offsetX = (pageW - treeW) / 2;
+        document.querySelectorAll('.tuck').forEach(function (t) {
+          var r = t.getBoundingClientRect();
+          var x = r.left + window.scrollX, y = r.top + window.scrollY;
+          t.style.backgroundSize = 'auto, ' + treeW + 'px auto';
+          t.style.backgroundPosition = '0 0, ' + (offsetX - x) + 'px ' + (-y) + 'px';
+        });
+      }
+      window.addEventListener('resize', alignTucks);
+
       function show(cards) {
         if (!cards.length) {
           notice.hidden = false;
@@ -261,13 +276,12 @@
           btn.addEventListener('click', function () { open(card); });
           swing.appendChild(btn);
           li.appendChild(swing);
-          var sprig = el('img', 'sprig');
-          sprig.src = 'assets/sprig.png';
-          sprig.alt = '';
-          li.appendChild(sprig);
+          li.appendChild(el('div', 'tuck'));
           line.appendChild(li);
           addPendulum(swing, i);
         });
+        alignTucks();
+        new ResizeObserver(alignTucks).observe(line);
         // a small settle when the cards first appear
         push(14);
       }
