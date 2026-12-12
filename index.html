@@ -4,74 +4,82 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Silly cards</title>
-  <meta name="description" content="A line of silly holiday cards.">
+  <meta name="description" content="Silly holiday cards hanging on the tree.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600&family=Yesteryear&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Yesteryear&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/tree.jpg">
   <style>
     :root {
-      --pine: #12402f;        /* the wall */
-      --pine-deep: #0b2a1f;
-      --berry: #c5252d;       /* wrapping-paper red */
+      --pine-deep: #0a1f16;   /* shows while the tree photo loads */
+      --berry: #c5252d;       /* caption red, button */
       --snow: #fbfbf6;        /* card stock */
-      --tinsel: #e0aa3e;      /* string, pegs, focus */
       --ink: #10231c;
       --card-w: clamp(190px, 24vw, 270px);
+      --hanger-h: 165px;      /* hook + twine above each card */
+      --pivot: 37px;          /* where the hook rests on the branch */
     }
     * { box-sizing: border-box; }
-    html { background: var(--pine); }
+    html { background: var(--pine-deep); }
     body {
       margin: 0; min-height: 100vh; color: var(--snow);
       font: 400 1.0625rem/1.55 Figtree, system-ui, sans-serif;
-      background:
-        radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.07), transparent 60%),
-        repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.07) 46px 48px),
-        var(--pine);
+      /* The tree: one tall photo that repeats down the page and scrolls with the cards. */
+      background: var(--pine-deep) url("assets/tree.jpg") center top / max(100%, 1100px) auto repeat-y;
     }
-    a { color: inherit; }
-    :focus-visible { outline: 3px solid var(--tinsel); outline-offset: 4px; border-radius: 4px; }
-
-    header { padding: clamp(2rem, 6vw, 4.5rem) 1.25rem 0; text-align: center; }
-    h1 {
-      margin: 0; font: 400 clamp(3.4rem, 13vw, 8.5rem)/.9 "Bagel Fat One", Figtree, sans-serif;
-      color: var(--snow); letter-spacing: -.01em;
-      text-shadow: 0 .06em 0 var(--berry), 0 .12em 0 var(--pine-deep);
+    /* Calm the tree a little so the cards stay the brightest thing on it. */
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(120% 90% at 50% 45%, rgba(4,16,10,.18), rgba(4,16,10,.52));
     }
-    header p { margin: 2.6rem auto 0; max-width: 34ch; color: rgba(251,251,246,.82); }
+    main, footer { position: relative; z-index: 1; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 4px; }
 
-    /* The line the cards hang from */
     .line {
-      list-style: none; margin: clamp(3rem, 7vw, 5rem) auto 0; padding: 0 1.25rem 5rem;
+      list-style: none; margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) 1.25rem 45vh;
       max-width: 1180px; display: flex; flex-wrap: wrap; justify-content: center;
-      gap: clamp(2.6rem, 5vw, 4rem) clamp(1.2rem, 3vw, 2.6rem);
+      gap: clamp(2.2rem, 5vw, 3.6rem) clamp(1.6rem, 4vw, 3.4rem);
     }
-    .hang { position: relative; padding-top: 30px; }
-    /* string: each card carries its own stretch, so it wraps with the row */
-    .hang::before {
-      content: ""; position: absolute; top: 12px; left: -3vw; right: -3vw; height: 3px;
-      background: var(--tinsel); border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,.25);
-    }
-    /* clothes peg */
-    .hang::after {
-      content: ""; position: absolute; top: 0; left: 50%; width: 16px; height: 46px; margin-left: -8px;
-      background: linear-gradient(90deg, #f3d9a4 0 45%, #d8b676 45% 55%, #f3d9a4 55%);
-      border-radius: 4px 4px 2px 2px; box-shadow: 0 2px 4px rgba(0,0,0,.35); z-index: 2;
-    }
-    .card {
-      display: block; width: var(--card-w); padding: 0; border: 0; cursor: pointer; text-align: center;
-      font: inherit; color: var(--ink); background: var(--snow);
-      border-radius: 3px; box-shadow: 0 14px 26px -8px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.08);
-      transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 0;
-      transition: transform .35s cubic-bezier(.3,1.6,.5,1);
-    }
-    .card:hover, .card:focus-visible { transform: rotate(calc(var(--tilt, 0deg) * -0.6)) translateY(4px); }
-    .hang:nth-child(3n+1) .card { --tilt: -2.4deg; }
-    .hang:nth-child(3n+2) .card { --tilt: 1.6deg; }
-    .hang:nth-child(3n)   .card { --tilt: -1deg; }
+    .hang { position: relative; width: var(--card-w); }
 
-    .picture { display: block; aspect-ratio: 5 / 7; margin: 10px 10px 0; overflow: hidden; background: #e9ece4; }
+    /* Everything below the branch swings together around the point where the hook rests. */
+    .swing {
+      padding-top: var(--hanger-h);
+      transform-origin: 50% var(--pivot);
+      transform: rotate(calc(var(--rest, 0deg) + var(--sway, 0deg)));
+      will-change: transform;
+    }
+    .hang:nth-child(3n+1) { --rest: -1.6deg; }
+    .hang:nth-child(3n+2) { --rest: 1.1deg; }
+    .hang:nth-child(3n)   { --rest: -0.6deg; }
+
+    .hanger {
+      position: absolute; top: 0; left: 50%; width: 80px; height: calc(var(--hanger-h) + 37px);
+      margin-left: -40px; overflow: visible; pointer-events: none; z-index: 3;
+      filter: drop-shadow(0 3px 2px rgba(0,0,0,.45));
+    }
+    /* The bit of tree the hook hangs on: sits in front of the hook's top curl and does not swing. */
+    .sprig {
+      position: absolute; top: 4px; left: 50%; width: 240px; margin-left: -132px;
+      pointer-events: none; z-index: 4; filter: drop-shadow(0 6px 5px rgba(0,0,0,.5));
+      transform: rotate(var(--sprig-turn, -6deg));
+    }
+    .hang:nth-child(2n) .sprig { transform: scaleX(-1) rotate(var(--sprig-turn, -9deg)); margin-left: -108px; }
+    .hang:nth-child(3n) .sprig { --sprig-turn: 4deg; }
+
+    .card {
+      position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; text-align: center;
+      font: inherit; color: var(--ink); background: var(--snow); border-radius: 3px;
+      box-shadow: 0 22px 34px -10px rgba(0,0,0,.75), 0 4px 10px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.1);
+    }
+    /* punched hole with a brass eyelet for the twine */
+    .card::before {
+      content: ""; position: absolute; top: 13px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+      background: radial-gradient(circle, #1a2a22 0 34%, #7a5a22 36% 44%, #f1d48a 50% 62%, #a67c2e 70% 100%);
+      box-shadow: 0 1px 1px rgba(0,0,0,.35);
+    }
+    .picture { display: block; aspect-ratio: 5 / 7; margin: 38px 10px 0; overflow: hidden; background: #e9ece4; }
     .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    /* a card with no image yet: gift-wrap stripes and a plain note */
     .picture.blank {
       display: grid; place-items: center; padding: 1rem;
       background: repeating-linear-gradient(135deg, #f0f2ea 0 18px, #e3e8dc 18px 36px);
@@ -81,40 +89,34 @@
     .headline { display: block; font: 400 1.75rem/1.1 Yesteryear, cursive; color: var(--berry); }
     .lineText { display: block; margin-top: .3rem; font-size: .84rem; line-height: 1.35; color: #33473e; }
 
-    .notice { max-width: 40ch; margin: 3rem auto; padding: 0 1.25rem 4rem; text-align: center; color: rgba(251,251,246,.85); }
+    .notice {
+      max-width: 40ch; margin: 4rem auto; padding: 1rem 1.4rem; text-align: center; border-radius: 12px;
+      background: rgba(6, 24, 17, .82); color: var(--snow);
+    }
 
     /* Close-up */
-    dialog {
-      border: 0; padding: 0; background: transparent; color: var(--ink);
-      max-width: min(92vw, 560px); max-height: 94vh; overflow: visible;
-    }
-    dialog::backdrop { background: rgba(6, 24, 17, .88); }
-    .closeup { background: var(--snow); border-radius: 4px; padding: 14px 14px 0; text-align: center; box-shadow: 0 30px 60px -10px rgba(0,0,0,.7); }
-    .closeup .picture { margin: 0; max-height: 68vh; aspect-ratio: 5 / 7; width: 100%; }
+    dialog { border: 0; padding: 0; background: transparent; color: var(--ink); max-width: min(92vw, 560px); max-height: 94vh; overflow: visible; }
+    dialog::backdrop { background: rgba(4, 16, 10, .86); }
+    .closeup { background: var(--snow); border-radius: 4px; padding: 14px 14px 0; text-align: center; box-shadow: 0 30px 60px -10px rgba(0,0,0,.8); }
+    .closeup .picture { margin: 0; max-height: 68vh; width: 100%; }
     .closeup .picture img { object-fit: contain; background: #e9ece4; }
     .closeup .headline { font-size: clamp(2rem, 6vw, 2.9rem); }
     .closeup .lineText { font-size: 1rem; }
     .closeup h2 { margin: 0; font: 600 .95rem/1.3 Figtree, sans-serif; color: #5d6f66; padding-top: .2rem; }
+    .closeup .caption { padding-bottom: 1.2rem; }
     .closeBtn {
       display: block; margin: .9rem auto 0; padding: .6rem 1.4rem; border: 0; border-radius: 999px; cursor: pointer;
       font: 600 1rem Figtree, sans-serif; color: var(--snow); background: var(--berry);
     }
-    .closeup .caption { padding-bottom: 1.2rem; }
 
-    footer { padding: 0 1.25rem 2.5rem; text-align: center; font-size: .85rem; color: rgba(251,251,246,.6); }
+    footer { padding: 0 1.25rem 2.5rem; text-align: center; font-size: .85rem; color: rgba(251,251,246,.85); text-shadow: 0 1px 4px #000, 0 0 12px #000; }
 
-    @media (max-width: 520px) { :root { --card-w: min(74vw, 300px); } }
-    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+    @media (max-width: 520px) { :root { --card-w: min(72vw, 290px); } }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Silly cards</h1>
-    <p>Holiday cards that should not have been sent. Pick one off the line for a closer look.</p>
-  </header>
-
   <main>
-    <ul class="line" id="line" aria-label="Cards"></ul>
+    <ul class="line" id="line" aria-label="Silly cards"></ul>
     <p class="notice" id="notice" hidden></p>
   </main>
 
@@ -132,11 +134,32 @@
 
   <footer>Made at home, with a questionable amount of help from a computer.</footer>
 
+  <!-- One hanger: a silver ornament hook over the branch, and a loop of red-and-white twine down to the card's eyelet. -->
+  <template id="hanger-template">
+    <svg class="hanger" viewBox="0 0 64 162" aria-hidden="true">
+      <defs>
+        <linearGradient id="wire" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#8d949a"/><stop offset=".35" stop-color="#f4f6f7"/>
+          <stop offset=".6" stop-color="#b9c0c5"/><stop offset="1" stop-color="#6f767c"/>
+        </linearGradient>
+      </defs>
+      <!-- twine loop: from the hook's lower curl down through the eyelet -->
+      <path d="M32 66 C 25 96, 27 128, 32 149 C 37 128, 39 96, 32 66 Z" fill="none" stroke="#f6f1e6" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M32 66 C 25 96, 27 128, 32 149 C 37 128, 39 96, 32 66 Z" fill="none" stroke="#c5252d" stroke-width="3" stroke-dasharray="4 5" stroke-linejoin="round"/>
+      <!-- the hook: top curl sits over the branch at y=30, lower curl carries the twine -->
+      <path d="M22 36 C 20 22, 38 18, 39 32 C 40 44, 30 46, 31 56 C 32 68, 44 68, 43 58"
+            fill="none" stroke="url(#wire)" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M22 36 C 20 22, 38 18, 39 32 C 40 44, 30 46, 31 56 C 32 68, 44 68, 43 58"
+            fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-linecap="round" transform="translate(-.6 -.4)"/>
+    </svg>
+  </template>
+
   <script>
     (function () {
       var line = document.getElementById('line');
       var notice = document.getElementById('notice');
       var dialog = document.getElementById('closeup');
+      var hangerTemplate = document.getElementById('hanger-template');
 
       function el(tag, cls, text) {
         var n = document.createElement(tag);
@@ -169,14 +192,64 @@
         dialog.showModal();
       }
 
+      // --- sway: each card is a small damped pendulum, pushed by scrolling ---
+      var pendulums = [];
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var running = false, lastT = 0, lastY = window.scrollY;
+      var MAX = 9; // degrees
+
+      function addPendulum(node, i) {
+        pendulums.push({
+          node: node, angle: 0, vel: 0,
+          stiffness: 26 + (i * 7) % 11,        // each card swings at its own pace
+          damping: 1.5 + ((i * 5) % 4) * 0.22,
+          gain: 0.9 + ((i * 3) % 5) * 0.12
+        });
+      }
+
+      function tick(t) {
+        var dt = Math.min(0.04, (t - lastT) / 1000 || 0.016);
+        lastT = t;
+        var alive = false;
+        for (var i = 0; i < pendulums.length; i++) {
+          var p = pendulums[i];
+          p.vel += (-p.stiffness * p.angle - p.damping * p.vel) * dt;
+          p.angle += p.vel * dt;
+          if (p.angle > MAX) { p.angle = MAX; p.vel *= -0.3; }
+          if (p.angle < -MAX) { p.angle = -MAX; p.vel *= -0.3; }
+          if (Math.abs(p.angle) > 0.01 || Math.abs(p.vel) > 0.05) alive = true;
+          else { p.angle = 0; p.vel = 0; }
+          p.node.style.setProperty('--sway', p.angle.toFixed(3) + 'deg');
+        }
+        if (alive) requestAnimationFrame(tick); else running = false;
+      }
+
+      function push(amount) {
+        if (reduced.matches || !pendulums.length) return;
+        for (var i = 0; i < pendulums.length; i++) {
+          // alternate direction a little so neighbours do not move in lockstep
+          var p = pendulums[i];
+          p.vel += amount * p.gain * (i % 2 ? 1 : 0.8);
+        }
+        if (!running) { running = true; lastT = performance.now(); requestAnimationFrame(tick); }
+      }
+
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY, dy = y - lastY;
+        lastY = y;
+        if (dy) push(Math.max(-60, Math.min(60, dy)) * 0.55);
+      }, { passive: true });
+
       function show(cards) {
         if (!cards.length) {
           notice.hidden = false;
-          notice.textContent = 'The line is empty. Add a card to cards.json and it will hang here.';
+          notice.textContent = 'Nothing is hanging on the tree yet. Add a card to cards.json and it will hang here.';
           return;
         }
-        cards.forEach(function (card) {
+        cards.forEach(function (card, i) {
           var li = el('li', 'hang');
+          var swing = el('div', 'swing');
+          swing.appendChild(hangerTemplate.content.cloneNode(true));
           var btn = el('button', 'card');
           btn.type = 'button';
           btn.setAttribute('aria-label', (card.title || card.headline || 'Card') + ': open a closer look');
@@ -186,9 +259,17 @@
           cap.appendChild(el('span', 'lineText', card.line || ''));
           btn.appendChild(cap);
           btn.addEventListener('click', function () { open(card); });
-          li.appendChild(btn);
+          swing.appendChild(btn);
+          li.appendChild(swing);
+          var sprig = el('img', 'sprig');
+          sprig.src = 'assets/sprig.png';
+          sprig.alt = '';
+          li.appendChild(sprig);
           line.appendChild(li);
+          addPendulum(swing, i);
         });
+        // a small settle when the cards first appear
+        push(14);
       }
 
       document.getElementById('closeup-close').addEventListener('click', function () { dialog.close(); });

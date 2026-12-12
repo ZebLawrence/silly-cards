@@ -9,6 +9,10 @@ Page: <https://zeblawrence.github.io/silly-cards/>
 - `index.html` is the whole page (markup, styles and script in one file).
 - `cards.json` lists the cards. The page hangs one card on the line per entry, in order.
 - `cards/` holds the card images.
+- `assets/tree.jpg` is the backdrop: two generated photos of a trimmed Christmas tree, cross-faded into one tall strip that repeats down the page.
+- `assets/sprig.png` is the fir sprig each hook hangs on (cut out from a white-background render).
+- Each card hangs from a drawn silver hook and red-and-white twine, and swings a little when the page scrolls
+  (a small damped pendulum per card; off when the visitor asks for reduced motion).
 
 A card entry:
 
