@@ -99,7 +99,10 @@
     dialog { border: 0; padding: 0; background: transparent; color: var(--ink); max-width: min(92vw, 560px); max-height: 94vh; overflow: visible; }
     dialog::backdrop { background: rgba(4, 16, 10, .86); }
     .closeup { background: var(--snow); border-radius: 4px; padding: 14px 14px 0; text-align: center; box-shadow: 0 30px 60px -10px rgba(0,0,0,.8); }
-    .closeup .picture { margin: 0; max-height: 68vh; width: 100%; }
+    .closeup { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .closeup.settling { transition: transform .18s ease-out, opacity .18s ease-out; }
+    .closeup .picture { margin: 0; max-height: 68vh; width: 100%; cursor: pointer; }
+    .closeup .closeBtn { min-height: 44px; }
     .closeup .picture img { object-fit: contain; background: #e9ece4; }
     .closeup .headline { font-size: clamp(2rem, 6vw, 2.9rem); }
     .closeup .lineText { font-size: 1rem; }
@@ -302,6 +305,57 @@
       }
 
       document.getElementById('closeup-close').addEventListener('click', function () { dialog.close(); });
+
+      // Other ways to hang it back up: tap the picture again, or swipe the card up or to the right.
+      (function () {
+        var sheet = dialog.querySelector('.closeup');
+        var SWIPE = 70;                 // px of travel that counts as a swipe
+        var start = null, dragged = false, moved = false;   // moved: the finger travelled, so it is not a tap
+
+        function place(dx, dy, opacity) {
+          sheet.style.transform = (dx || dy) ? 'translate(' + dx + 'px, ' + dy + 'px)' : '';
+          sheet.style.opacity = opacity === 1 ? '' : opacity;
+        }
+        function reset() { sheet.classList.remove('settling'); place(0, 0, 1); }
+        // only up and right move the card
+        function travel(e) { return { dx: Math.max(0, e.clientX - start.x), dy: Math.min(0, e.clientY - start.y) }; }
+
+        sheet.addEventListener('pointerdown', function (e) {
+          if (e.target.closest('button')) return;
+          start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+          dragged = false; moved = false;
+          sheet.classList.remove('settling');
+        });
+        sheet.addEventListener('pointermove', function (e) {
+          if (!start || e.pointerId !== start.id) return;
+          var t = travel(e), far = Math.max(t.dx, -t.dy);
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) moved = true;
+          if (far > 8 && !dragged) { dragged = true; sheet.setPointerCapture(e.pointerId); }
+          if (dragged) place(t.dx, t.dy, Math.max(0.35, 1 - far / 260));
+        });
+        function end(e) {
+          if (!start || e.pointerId !== start.id) return;
+          var t = travel(e), swiped = e.type === 'pointerup' && Math.max(t.dx, -t.dy) >= SWIPE;
+          start = null;
+          if (!dragged) return;
+          if (!swiped) { sheet.classList.add('settling'); place(0, 0, 1); return; }
+          if (reduced.matches) { dialog.close(); return; }
+          // carry on in the direction of the swipe, then close
+          var up = -t.dy > t.dx;
+          sheet.classList.add('settling');
+          place(up ? t.dx : t.dx + 220, up ? t.dy - 220 : t.dy, 0);
+          setTimeout(function () { dialog.close(); }, 180);
+        }
+        // a mouse drag on the picture would otherwise start the browser's own image drag
+        sheet.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        sheet.addEventListener('pointerup', end);
+        sheet.addEventListener('pointercancel', end);
+        sheet.addEventListener('click', function (e) {
+          if (moved) { moved = false; return; }            // the click that ends a drag is not a tap
+          if (e.target.closest('.picture')) dialog.close();
+        });
+        dialog.addEventListener('close', reset);
+      })();
       dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
 
       fetch('cards.json', { cache: 'no-cache' })
