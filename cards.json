@@ -1,6 +1,13 @@
 {
   "cards": [
     {
+      "id": "cartoon-christmas",
+      "title": "Cartoon Christmas",
+      "headline": "Merry & Bright",
+      "line": "She laughed so hard she turned into a cartoon.",
+      "image": "cards/cartoon-christmas.jpg"
+    },
+    {
       "id": "bouncers",
       "title": "North Pole bouncers",
       "headline": "Not On List",
