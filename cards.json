@@ -1,6 +1,13 @@
 {
   "cards": [
     {
+      "id": "get-along-sweater",
+      "title": "Get-along sweater",
+      "headline": "Stuck Together",
+      "line": "It only came in one size: both of us.",
+      "image": "cards/get-along-sweater.jpg"
+    },
+    {
       "id": "cartoon-christmas",
       "title": "Cartoon Christmas",
       "headline": "Merry & Bright",
