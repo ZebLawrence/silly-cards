@@ -1,6 +1,13 @@
 {
   "cards": [
     {
+      "id": "air-vent",
+      "title": "Nakatomi air vent",
+      "headline": "Ho Ho Ho",
+      "line": "Now I have a fruitcake.",
+      "image": "cards/air-vent.jpg"
+    },
+    {
       "id": "get-along-sweater",
       "title": "Get-along sweater",
       "headline": "Stuck Together",
