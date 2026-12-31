@@ -1,6 +1,13 @@
 {
   "cards": [
     {
+      "id": "figgy-standoff",
+      "title": "Figgy pudding standoff",
+      "headline": "Bring Us Some",
+      "line": "She said she won't go until she gets some. It's been four days.",
+      "image": "cards/figgy-standoff.jpg"
+    },
+    {
       "id": "air-vent",
       "title": "Nakatomi air vent",
       "headline": "Ho Ho Ho",
